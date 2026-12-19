@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf4eb">
+  <title>멍냥이의 선물을 잡아라! | 멍냥상점</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <span class="brand"><img src="assets/logo.webp" width="36" height="36" alt="">멍냥상점</span>
+      <span class="header-label">멍냥 미니게임</span>
+    </div>
+  </header>
+
+  <main class="game-shell">
+    <ol class="steps" aria-label="게임 진행 단계">
+      <li aria-current="step">01 선물 선택</li>
+      <li>02 막대 잡기</li>
+      <li>03 결과 확인</li>
+    </ol>
+
+    <section id="selection" aria-labelledby="game-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1 id="game-title" tabindex="-1">멍냥이의<br><span>선물을 잡아라!</span></h1>
+          <p>선물을 고르고, 막대가 떨어지는 줄을 재빨리 눌러보세요!</p>
+        </div>
+        <img class="hero-art" src="assets/hero.webp" width="670" height="465" alt="">
+      </div>
+
+      <p id="friend-record" class="friend-record" hidden></p>
+      <fieldset class="gifts">
+        <legend>오늘의 선물 고르기</legend>
+        <div class="gift-grid">
+          <label class="gift">
+            <input type="radio" name="gift" value="treat">
+            <span class="gift-card">
+              <span class="gift-image treat"><img src="assets/treat.webp" alt=""></span>
+              <span class="gift-name">수제 간식</span>
+              <span class="gift-description">오독오독 맛있는 보상</span>
+            </span>
+          </label>
+          <label class="gift">
+            <input type="radio" name="gift" value="toy">
+            <span class="gift-card">
+              <span class="gift-image toy"><img src="assets/toy.webp" alt=""></span>
+              <span class="gift-name">삑삑이 장난감</span>
+              <span class="gift-description">삑삑! 신나는 놀이 친구</span>
+            </span>
+          </label>
+          <label class="gift">
+            <input type="radio" name="gift" value="cushion">
+            <span class="gift-card">
+              <span class="gift-image cushion"><img src="assets/cushion.webp" alt=""></span>
+              <span class="gift-name">발바닥 쿠션</span>
+              <span class="gift-description">포근포근 낮잠 메이트</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+      <div class="start-actions">
+        <button class="button primary" id="start" disabled>게임 시작 <span aria-hidden="true">→</span></button>
+        <p class="small">가입 없이 바로 플레이 · 막대 5개</p>
+      </div>
+    </section>
+
+    <section id="play" class="panel" aria-labelledby="play-title" hidden>
+      <div class="play-summary">
+        <span id="play-gift" class="pill"></span>
+        <span>누적 <strong id="total">0점</strong></span>
+        <span>최고 반응 <strong id="best">—</strong></span>
+      </div>
+      <h1 id="play-title" tabindex="-1">떨어지는 막대를 잡아요!</h1>
+      <p>막대가 떨어지는 줄을 누르세요. 높은 칸에서 잡을수록 점수가 높아요.</p>
+      <div class="arcade" id="arcade">
+        <div class="field" id="field" role="group" aria-label="막대 잡기 줄 1~5">
+          <div class="zones" aria-hidden="true"><span>+100</span><span>+70</span><span>+40</span><span>+10</span></div>
+        </div>
+        <div id="game-banner" class="game-banner" aria-hidden="true" hidden></div>
+      </div>
+      <p id="round-feedback" class="round-feedback" role="status"></p>
+      <p class="small keyboard-hint">키보드는 숫자 1~5로 잡을 수 있어요.</p>
+    </section>
+
+    <section id="result" class="panel result" aria-labelledby="result-title" hidden>
+      <h1 id="result-title" tabindex="-1">나의 선물 잡기 기록</h1>
+      <img id="result-art" class="result-art" width="180" height="101" alt="">
+      <p id="result-gift" class="result-gift"></p>
+      <div class="score"><strong id="result-score"></strong><span> / 500점</span></div>
+      <p id="caught-count" class="small"></p>
+      <ol id="round-results" class="round-results" aria-label="막대별 기록"></ol>
+      <div class="result-actions">
+        <button class="button primary" id="share">내 기록 공유하기</button>
+        <button class="button secondary" id="retry">다시 도전하기</button>
+      </div>
+      <p id="share-status" class="small" role="status"></p>
+      <textarea id="share-copy" class="share-copy" rows="3" aria-label="복사할 기록과 게임 링크" readonly hidden></textarea>
+      <div class="shop">
+        <p>우리 아이의 행복,<br>멍냥상점에서 시작하세요!</p>
+        <div class="shop-actions">
+          <button class="button secondary" id="product">상품 자세히 보기</button>
+          <button class="button secondary" id="location">매장 위치 보기</button>
+        </div>
+        <p id="shop-status" class="small" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner"><span>멍냥상점</span><span>매일이 선물 같은 반려생활</span></div>
+  </footer>
+</body>
+</html>
