@@ -72,6 +72,31 @@ let stunnedUntil = 0;
 let frame = 0;
 let deadline = 0;
 let shareAttempt = 0;
+let playId = "";
+
+const newId = () => globalThis.crypto?.randomUUID?.() || "";
+const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const request = new URLSearchParams(location.search);
+const fromShare = request.get("via") === "share" && idPattern.test(request.get("sid") || "")
+  ? request.get("sid") : "";
+const channel = request.get("via");
+const source = fromShare ? "share" : ["qr", "sns"].includes(channel) ? channel : "direct";
+const visitId = newId();
+const visitorId = getVisitorId();
+
+function getVisitorId() {
+  const key = "meongnyang-visitor-id";
+  const id = newId();
+  if (!id || !/^https?:$/.test(location.protocol)) return "";
+  try {
+    const previous = localStorage.getItem(key);
+    if (idPattern.test(previous || "")) return previous;
+    localStorage.setItem(key, id);
+  } catch {
+    // Storage may be disabled. Keep one ID for the current page.
+  }
+  return id;
+}
 
 function showScreen(index) {
   screens.forEach((id, screenIndex) => {
@@ -86,6 +111,20 @@ function showScreen(index) {
 function track(event, details = {}) {
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event, gift: selected, ...details });
+  if (!visitorId || location.hostname.endsWith(".github.io")) return;
+  const body = JSON.stringify({
+    eventId: newId(), event, visitorId, visitId, playId, source, fromShare,
+    gift: selected, ...details,
+  });
+  const send = () => fetch("/api/game-events", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+    keepalive: true,
+  });
+  void send().then((response) => {
+    if (response.status >= 500) return send();
+  }).catch(() => {});
 }
 
 function seconds(ms) {
@@ -212,6 +251,7 @@ get("selection").addEventListener("change", (event) => {
 
 startButton.addEventListener("click", () => {
   if (!selected) return;
+  playId = newId();
   records = [];
   total = 0;
   fastest = Infinity;
@@ -263,17 +303,21 @@ get("share").addEventListener("click", async () => {
     + "점! 너는 어떤 선물로 내 기록에 도전할래?";
   const base = links.game || (/^https?:$/.test(location.protocol) ? location.href : "");
   let url = "";
+  let shareId = "";
   if (base) {
     const challenge = new URL(base, location.href);
+    shareId = newId();
     challenge.searchParams.set("via", "share");
     challenge.searchParams.set("r", selected + ":" + total);
+    if (shareId) challenge.searchParams.set("sid", shareId);
+    else challenge.searchParams.delete("sid");
     challenge.hash = "";
     url = challenge.href;
   }
   const message = url ? text + "\n" + url : text;
   status.textContent = "";
   copyField.hidden = true;
-  track("share_click", { score: total });
+  track("share_click", { score: total, shareId });
 
   if (navigator.share && url) {
     try {
@@ -311,7 +355,6 @@ get("location").addEventListener("click", () => {
   openShopLink("map_click", links.map, "매장 위치 안내를 준비 중이에요.");
 });
 
-const request = new URLSearchParams(location.search);
 const friend = /^(treat|toy|cushion):(0|[1-9]\d{0,2})$/.exec(request.get("r") ?? "");
 if (request.get("via") === "share" && friend) {
   const scores = [miss.points, ...grades.map(({ points }) => points)];
@@ -329,3 +372,4 @@ if (request.get("via") === "share" && friend) {
 // Clear any selection restored by the browser after a reload.
 document.querySelectorAll('input[name="gift"]').forEach((input) => { input.checked = false; });
 startButton.disabled = true;
+track("visit");
